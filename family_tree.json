@@ -1,0 +1,65 @@
+{
+  "name": "ചിരുത(Late)",
+  "spouse": "കണ്ണ ൻ(late)",
+  "children": [
+    {
+      "name": "കുഞ്ഞി ചോയി",
+      "spouse": "KARTHYAYANI",
+      "children": [
+        {
+          "name": "ഷാജി ബാബു",
+          "spouse": "ജിഷി",
+          "children": [
+            {
+              "name": "ശിവാനി",
+              "spouse": "",
+              "children": []
+            },
+            {
+              "name": "ശരൺ",
+              "spouse": "",
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "ഷർലി",
+          "spouse": "ഷാജി",
+          "children": [
+            {
+              "name": "SANDRA",
+              "spouse": "ജയശങ്കർ",
+              "children": []
+            },
+            {
+              "name": "SRADHA",
+              "spouse": "",
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "ഷജില",
+          "spouse": "ഹേംജിത്ത്",
+          "children": [
+            {
+              "name": "നിവേദിത",
+              "spouse": "",
+              "children": []
+            },
+            {
+              "name": "KRISHNAPRIYA",
+              "spouse": "",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ബാലൻ",
+      "spouse": "SHYAMALA (Late)",
+      "children": []
+    }
+  ]
+}

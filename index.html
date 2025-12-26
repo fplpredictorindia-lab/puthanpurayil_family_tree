@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Family Tree</title>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    overflow: hidden;
+  }
+
+  svg {
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .person rect {
+    fill: #FFC107;
+    stroke: #d39e00;
+    stroke-width: 2px;
+    rx: 6;
+    ry: 6;
+  }
+
+  .spouse rect {
+    fill: #FFE082;
+    stroke: #d39e00;
+    stroke-width: 2px;
+    rx: 6;
+    ry: 6;
+  }
+
+  .link {
+    fill: none;
+    stroke: #e94f64;
+    stroke-width: 2px;
+  }
+
+  .marriage {
+    stroke: #555;
+    stroke-width: 2px;
+  }
+
+  text {
+    font-size: 12px;
+    fill: #000;
+    pointer-events: none;
+    text-anchor: middle;
+  }
+</style>
+</head>
+
+<body>
+
+<svg></svg>
+
+<script>
+fetch("family_tree.json")
+  .then(res => res.json())
+  .then(data => {
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    const svg = d3.select("svg");
+    const g = svg.append("g");
+
+    svg.call(
+      d3.zoom()
+        .scaleExtent([0.4, 1.5])
+        .on("zoom", (event) => g.attr("transform", event.transform))
+    );
+
+    const treeLayout = d3.tree().nodeSize([420, 200]);
+    const root = d3.hierarchy(data);
+
+    if (root.children) root.children.forEach(collapse);
+
+    function collapse(d) {
+      if (d.children) {
+        d._children = d.children;
+        d._children.forEach(collapse);
+        d.children = null;
+      }
+    }
+
+    update();
+
+    function update() {
+      treeLayout(root);
+
+      const nodes = root.descendants();
+      const links = root.links();
+
+      /* LINKS */
+      g.selectAll(".link")
+        .data(links)
+        .join("path")
+        .attr("class", "link")
+        .attr("d", d => {
+          const x0 = d.source.x;
+          const y0 = d.source.y + 44;
+          const x1 = d.target.x;
+          const y1 = d.target.y;
+          const midY = (y0 + y1) / 2;
+          return `M ${x0},${y0} V ${midY} H ${x1} V ${y1}`;
+        });
+
+      /* NODES */
+      const node = g.selectAll(".node")
+        .data(nodes, d => d.data.name)
+        .join("g")
+        .attr("class", "node")
+        .attr("transform", d => `translate(${d.x},${d.y})`)
+        .on("click", (event, d) => {
+          if (d.children) {
+            d._children = d.children;
+            d.children = null;
+          } else {
+            d.children = d._children;
+            d._children = null;
+          }
+          update();
+        });
+
+      node.each(function(d) {
+        const n = d3.select(this);
+        n.selectAll("*").remove();
+
+        const boxW = 140;
+        const boxH = 44;
+        const gap = 32;
+
+        if (d.data.spouse) {
+
+          const person = n.append("g")
+            .attr("class", "person")
+            .attr("transform", `translate(${-boxW - gap/2},0)`);
+
+          drawBox(person, d.data.name, boxW, boxH);
+
+          const spouse = n.append("g")
+            .attr("class", "spouse")
+            .attr("transform", `translate(${gap/2},0)`);
+
+          drawBox(spouse, d.data.spouse, boxW, boxH);
+
+          n.append("line")
+            .attr("class", "marriage")
+            .attr("x1", -gap/2)
+            .attr("y1", boxH/2)
+            .attr("x2", gap/2)
+            .attr("y2", boxH/2);
+
+        } else {
+          const person = n.append("g")
+            .attr("class", "person")
+            .attr("transform", `translate(${-boxW/2},0)`);
+
+          drawBox(person, d.data.name, boxW, boxH);
+        }
+      });
+
+      /* CENTER TREE */
+      const xExtent = d3.extent(nodes, d => d.x);
+      const yExtent = d3.extent(nodes, d => d.y);
+
+      const scale = Math.min(
+        width / ((xExtent[1] - xExtent[0]) + 300),
+        height / ((yExtent[1] - yExtent[0]) + 300),
+        1
+      );
+
+      const tx = (width - (xExtent[1] - xExtent[0]) * scale) / 2 - xExtent[0] * scale;
+      const ty = (height - (yExtent[1] - yExtent[0]) * scale) / 2 - yExtent[0] * scale;
+
+      g.attr("transform", `translate(${tx},${ty}) scale(${scale})`);
+    }
+
+    /* DRAW BOX WITH TEXT CLIPPED */
+    function drawBox(group, text, boxW, boxH) {
+
+      const clipId = "clip-" + Math.random().toString(36).substr(2, 9);
+
+      group.append("rect")
+        .attr("width", boxW)
+        .attr("height", boxH);
+
+      group.append("clipPath")
+        .attr("id", clipId)
+        .append("rect")
+        .attr("width", boxW)
+        .attr("height", boxH);
+
+      group.append("text")
+        .attr("x", boxW / 2)
+        .attr("y", boxH / 2)
+        .attr("dominant-baseline", "middle")
+        .attr("clip-path", `url(#${clipId})`)
+        .text(text);
+    }
+  });
+</script>
+
+</body>
+</html>
